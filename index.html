@@ -320,7 +320,7 @@ let uid=0;
 
 /* ============ world layout ============ */
 const MALL13=[[12,12,'קניון הזהב'],[16,16,'קניון הים'],[20,20,'קניון הכוכבים'],[4,18,'קניון השקיעה'],[10,20,'קניון הפארק'],[18,10,'קניון העיר החדשה'],[22,14,'קניון החוף'],[14,22,'קניון הדרום'],[20,4,'קניון הצפון'],[12,2,'קניון המגדלים'],[2,14,'קניון המערב'],[8,14,'קניון הילדים'],[16,8,'קניון היהלום']];
-const T=5,BL=25,MT=BL*8+2,WS=MT*T;
+const T=5,BL=33,MT=BL*8+2,WS=MT*T;
 const HB=6;
 const bCols=[0xc4b39e,0x8f9aa8,0xb08a74,0xd2cbbb,0x869380,0xa592aa,0xb88580,0x8fa9ae,0xd6bc90,0x76849a,0x7a7d82,0x8c7b6a,0x9a9486,0xe8d6b8,0xf0c9a8,0xd9e3ea,0xe6c2b8];
 const IND=[10,11,12],VIL=[13,14,15,16];
@@ -693,14 +693,19 @@ function buildHuman(o){
   body.push(colr(sph(.112,20,16,1,1.08,.84,0,1.71,0),sk));
   body.push(colr(sph(.07,12,8,1,.75,1.15,.045,1.64,0),sk));
   body.push(colr(coneAt(.021,.048,.098,1.692,0,1,-.3,0),sk));
-  for(const z of [-.042,.042]){
-    body.push(colr(sph(.019,10,8,.6,1,1,.092,1.735,z),0xf6f6f6));
-    body.push(colr(sph(.0095,8,6,1,1,1,.104,1.735,z),o.eye||0x2a1a0e));
-    body.push(colr(new THREE.BoxGeometry(.012,.009,.042).rotateX(z>0?-.12:.12).translate(.103,1.768,z),hc));
+  const kidF=!!o.kidFace;
+  for(const z of [-.044,.044]){
+    body.push(colr(sph(.027,14,10,.5,1.12,1,.09,1.733,z),0xffffff));
+    body.push(colr(sph(.0165,12,8,.5,1.05,1,.1,1.731,z*1.02),o.eye||0x5a3a1e));
+    body.push(colr(sph(.0085,8,6,.5,1.1,1,.106,1.731,z*1.02),0x0a0a0a));
+    body.push(colr(sph(.0042,6,4,1,1,1,.11,1.739,z*1.02+(z>0?-.004:.004)),0xffffff));
+    body.push(colr(new THREE.BoxGeometry(.014,.011,.05).rotateX(z>0?-.18:.18).translate(.1,1.772,z*1.05),hc));
+    if(fem)for(const k of [-1,0,1])body.push(colr(new THREE.BoxGeometry(.004,.012,.004).rotateX(k*.35).translate(.104,1.757,z*1.02+k*.008),0x111111));
     body.push(colr(sph(.026,8,6,.55,1,.4,-.005,1.71,z*2.3),sk));
-    body.push(colr(sph(.02,8,6,.5,.6,1,.095,1.675,z*1.15),fem?0xe8a3a0:sk,.05));
+    body.push(colr(sph(.02,8,6,.4,.55,1,.106,1.683,z*1.3),fem?0xf09a9a:0xe8a08a,.05));
   }
-  body.push(colr(new THREE.BoxGeometry(.012,.011,.046).translate(.097,1.643,0),fem?0xb8404e:0x9a5a4a));
+  body.push(colr(new THREE.TorusGeometry(.024,.0055,5,12,Math.PI).rotateZ(Math.PI).rotateY(Math.PI/2).scale(1,1,1.05).translate(.115,1.652,0),fem?0xc8404e:0x8a3a32));
+  body.push(colr(sph(.016,8,6,.4,.35,1.2,.113,1.645,0),fem?0xd85868:0xa85a50));
   const hs=o.hairStyle||'short';
   if(hs!=='bald'){
     body.push(colr(sph(.121,22,14,1.04,1.06,.9,-.008,1.722,0,0,Math.PI*2,0,hs==='buzz'?1.2:1.42),hc,.5));
@@ -756,7 +761,13 @@ function animHuman(h,walk,moving,aim,swing,run,mode){
   h.shinL.rotation.z=moving?-Math.max(0,Math.sin(ph-1.3))*amp*1.5-.05:-.03;
   h.shinR.rotation.z=moving?-Math.max(0,Math.sin(ph+Math.PI-1.3))*amp*1.5-.05:-.03;
   h.armL.rotation.set(0,0,-s*.8);h.foreL.rotation.z=.2+(moving?Math.max(0,-s)*.6:0);
-  if(swing>0){h.armR.rotation.set(0,0,Math.PI/2*Math.sin(swing/.3*Math.PI)+.3);h.foreR.rotation.z=.3;}
+  h.body.rotation.set(0,0,0);
+  if(swing>0){const k=clamp(1-swing/.3,0,1),e=Math.sin(k*Math.PI),t=h.pk||0;
+    if(t===0){h.armR.rotation.set(0,0,.25+e*1.4);h.foreR.rotation.z=1.4*(1-e)+.05;h.armL.rotation.set(-.25,0,1.05);h.foreL.rotation.z=1.7;h.body.rotation.y=-e*.3;}
+    else if(t===1){h.armL.rotation.set(0,0,.25+e*1.4);h.foreL.rotation.z=1.4*(1-e)+.05;h.armR.rotation.set(.25,0,1.05);h.foreR.rotation.z=1.7;h.body.rotation.y=e*.3;}
+    else if(t===2){h.armR.rotation.set(-1.25*e,0,.5+e*1.0);h.foreR.rotation.z=1.25;h.armL.rotation.set(-.25,0,1.05);h.foreL.rotation.z=1.7;h.body.rotation.y=-.45+e*.9;}
+    else if(t===3){h.armR.rotation.set(0,0,-.35+e*2.5);h.foreR.rotation.z=1.8-e*1.1;h.armL.rotation.set(-.25,0,1.05);h.foreL.rotation.z=1.7;h.body.rotation.z=e*.12;h.legL.rotation.z=.2*e;h.legR.rotation.z=.2*e;h.shinL.rotation.z=-.4*e;h.shinR.rotation.z=-.4*e;}
+    else{h.legR.rotation.set(0,0,e*1.55);h.shinR.rotation.z=-1.1*(1-e);h.legL.rotation.set(0,0,-.12*e);h.shinL.rotation.z=-.15;h.armR.rotation.set(.3,0,.9);h.foreR.rotation.z=1.6;h.armL.rotation.set(-.3,0,.9);h.foreL.rotation.z=1.6;h.body.rotation.z=-e*.18;}}
   else if(aim){h.armR.rotation.set(-.1,0,Math.PI/2);h.foreR.rotation.z=.05;h.armL.rotation.set(-.45,0,1.35);h.foreL.rotation.z=.35;}
   else{h.armR.rotation.set(0,0,s*.8);h.foreR.rotation.z=.2+(moving?Math.max(0,s)*.6:0);}
 }
@@ -1205,8 +1216,8 @@ function shoot(){
   let aim=cam.yaw;
   if(isTouch||!locked){const t=autoTarget(aim,isTouch?.5:.3,W.melee?3:Math.min(W.range,45));if(t)aim=Math.atan2(t.z-P.z,t.x-P.x);}
   P.a=aim;P.aimT=.8;
-  if(W.melee){P.swing=.3;sfx('punch',.8);
-    for(const p of peds){if(p.state==='dead')continue;const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<W.range&&Math.abs(angDiff(Math.atan2(p.z-P.z,p.x-P.x),aim))<1.1){hurtPed(p,W.dmg*(1+(P.str||0)*.15)*(P.buffStr>0?2:1),true);moveC(p,Math.cos(aim)*.8,Math.sin(aim)*.8,.35);if(p.state!=='dead')say(p,'punched');if(p.kind==='civ'&&p.state!=='dead'&&R()<.3){p.state='fight';p.fightT=12;say(p,'fight',true);}}}
+  if(W.melee){P.swing=.3;const pk0=W===WEAP.fist?((time-(P.lastPk||-9)<1.1)?((P.pkI||0)+1)%5:0):0;P.pkI=pk0;P.lastPk=time;if(P.h)P.h.pk=W===WEAP.fist?pk0:(R()<.5?0:2);const pkM=W===WEAP.fist?[1,1,1.3,1.6,1.9][pk0]:1,pkR=W===WEAP.fist&&pk0===4?.6:0;sfx('punch',.8);if(W===WEAP.fist&&pk0>=3)cam.shake=Math.max(cam.shake,.12);
+    for(const p of peds){if(p.state==='dead')continue;const d=Math.hypot(p.x-P.x,p.z-P.z);if(d<W.range+pkR&&Math.abs(angDiff(Math.atan2(p.z-P.z,p.x-P.x),aim))<1.1){hurtPed(p,W.dmg*pkM*(1+(P.str||0)*.15)*(P.buffStr>0?2:1),true);moveC(p,Math.cos(aim)*.8*pkM,Math.sin(aim)*.8*pkM,.35);if(p.state!=='dead')say(p,'punched');if(p.kind==='civ'&&p.state!=='dead'&&R()<.3){p.state='fight';p.fightT=12;say(p,'fight',true);}}}
     for(const c of cars){if(!c.dead&&c!==P.car&&pointInCar(c,P.x+Math.cos(aim)*1.2,P.z+Math.sin(aim)*1.2,.2)){damageCar(c,W.dmg*.3,'p');sparks(P.x+Math.cos(aim)*1.2,1,P.z+Math.sin(aim)*1.2);if(c.driver==='ai')say(c,'driver');}}
     return;}
   if(w.ammo<=0){switchWeapon(1);return;}
@@ -4182,14 +4193,14 @@ function tourneyHear(n,t){const m=/🎮 טורניר:\s*(\d+)/.exec(String(t||''
 function renderTourney(){const bots={'🤖 בוט-מקס':14,'🤖 בוט-לוסי':9};const all=Object.assign({},bots,tourney);if(stats.tourBest)all[(myNick||'אני')+' (אני)']=stats.tourBest;const rows=Object.entries(all).sort((a,b)=>b[1]-a[1]);const inRoom=(()=>{try{return roomPeers().some(p=>p.open);}catch(e){return false;}})();
   return`<p class="note">🎮 טורניר נחש! כל אחד משחק במכשיר שלו, והתוצאות נשלחות לכל החדר${inRoom?' ✅ אתה בחדר':' · היכנס לחדר עם חברים 👥 כדי להתחרות בהם'}</p><table style="width:100%;font-size:14px;text-align:center">${rows.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>${l3esc(r[0])}</td><td><b>${r[1]}</b></td></tr>`).join('')}</table>`+l3btn('data-tourgo="1"','🐍 לשחק בטורניר');}
 // ---------- hooks ----------
-function buildL7(){buildHood();buildDeadSea();buildLibrary();buildBeach();const s1=freeSpot(20,15);hub3('icf','icf',s1.x,s1.z,'🏭','🏭 מפעל הגלידה');sign('🏭 מפעל גלידה','#ff6fa8',s1.x,3.2,s1.z-.6,3.4);const fb=blocks.filter(b=>b.type==='field')[0];const s2=fb?{x:fb.ix+18,z:fb.iz-2.5}:freeSpot(4,6);hub3('olympics','olympics',hubFree(s2.x,s2.z,6),s2.z,'🏅','🏅 אולימפיאדת העיר');
+function buildL7(){buildLandmarks();buildHood();buildDeadSea();buildLibrary();buildBeach();const s1=freeSpot(20,15);hub3('icf','icf',s1.x,s1.z,'🏭','🏭 מפעל הגלידה');sign('🏭 מפעל גלידה','#ff6fa8',s1.x,3.2,s1.z-.6,3.4);const fb=blocks.filter(b=>b.type==='field')[0];const s2=fb?{x:fb.ix+18,z:fb.iz-2.5}:freeSpot(4,6);hub3('olympics','olympics',hubFree(s2.x,s2.z,6),s2.z,'🏅','🏅 אולימפיאדת העיר');
   const fh=HUBS.find(h=>h.k==='farm');if(fh)hub3('tractor','tractor',fh.x-8,fh.z+10,'🚜','🚜 תחרות טרקטורים');const s3=freeSpot(17,11);hub3('dogshow','dogshow',s3.x,s3.z,'🐕','🐕 תחרות כלבים');const s4=freeSpot(9,7);hub3('gametour','gametour',s4.x,s4.z,'🎮','🎮 טורניר גיימינג');sign('🎮 גיימינג','#3a0a5a',s4.x,3.2,s4.z-.6,3);hoodDraw();}
-function l7Render(H){const t=H.type;if(t==='hallin'&&H.hall==='lib')return`<p class="note">📚 הספרייה העירונית · חידות וסיפורים</p>`+l3btn('data-enter3="lib"','🚪 להיכנס');
+function l7Render(H){{const r8=l8Render(H);if(r8!=null)return r8;}const t=H.type;if(t==='hallin'&&H.hall==='lib')return`<p class="note">📚 הספרייה העירונית · חידות וסיפורים</p>`+l3btn('data-enter3="lib"','🚪 להיכנס');
   if(t==='hood')return renderHood();if(t==='dsback')return l3btn('data-dsback="1"','🚌 לחזור הביתה');if(t==='icf')return renderICF();if(t==='olympics')return renderOly();
   if(t==='riddle')return quizRender('lib','🧩 חידה',()=>mkQ(RIDDLES,3));if(t==='tales')return l3btn('data-tale="1"','📖 לקרוא סיפור');if(t==='tractor')return`<p class="note">🚜 חרוש 10 חלקות תוך 2 דקות</p>`+l3btn('data-tractgo="1"','🚜 להתחיל');
   if(t==='dogshow')return`<p class="note">🐕 הכלב עושה טריקים — תזכור את הסדר וחזור עליו!</p>`+l3btn('data-dogshow="1"','🐕 להירשם לתחרות');if(t==='beachday')return`<p class="note">🏖️ יום כיף בחוף!</p>`+l3btn('data-castle="1"','🏰 לבנות ארמון חול')+l3btn('data-matkot="1"','🏓 מטקות')+l3btn('data-sunbath="1"','😎 לנוח בשמשייה (מלא חיים)');
   if(t==='gametour')return renderTourney();return null;}
-function l7Click(d){if(d.hoodb!=null){const i=+d.hoodb,B=stats.hood||(stats.hood=[]);if(P.money<8000||B.includes(i))return true;P.money-=8000;B.push(i);save();hoodDraw();sfx('win');toast(`🏡 ${HOODN[i]} עברו לגור בשכונה!`);if(B.length===1)albumAdd('🏘️','התחלתי לבנות שכונה');if(B.length===6)albumAdd('🏘️','השכונה שלי מלאה');renderMenu();return true;}
+function l7Click(d){if(l8Click(d))return true;if(d.hoodb!=null){const i=+d.hoodb,B=stats.hood||(stats.hood=[]);if(P.money<8000||B.includes(i))return true;P.money-=8000;B.push(i);save();hoodDraw();sfx('win');toast(`🏡 ${HOODN[i]} עברו לגור בשכונה!`);if(B.length===1)albumAdd('🏘️','התחלתי לבנות שכונה');if(B.length===6)albumAdd('🏘️','השכונה שלי מלאה');renderMenu();return true;}
   if(d.dsback){closeMenu();bankFade('🚌 חוזרים מהטיול…',()=>{rmNpcs(dsFriends);floating=false;P.x=HOSPITAL.x;P.z=HOSPITAL.z+3;cam.x=P.x;cam.z=P.z-5;addXP(40);});return true;}if(d.dstrip){tripDS();return true;}
   if(d.icfbuy){if(P.money<25000)return true;P.money-=25000;icf().own=1;save();sfx('win');big('🏭 קנית מפעל גלידה!','בחר טעמים ותתחיל לייצר 🍦','#ff6fa8',3000);renderMenu();return true;}if(d.icfl!=null){const F=icf(),i=+d.icfl;if(F.flv.includes(i))F.flv=F.flv.filter(x=>x!==i);else{F.flv.push(i);if(F.flv.length>3)F.flv.shift();}save();renderMenu();return true;}
   if(d.icfmake){if(P.money<500)return true;P.money-=500;icf().st+=20;save();sfx('pickup');toast('🏭 20 ארגזי גלידה מוכנים למשלוח!');renderMenu();return true;}if(d.icfcash){const F=icf();P.money+=F.cash;toast(`💵 ${money(F.cash)} ממכירות הגלידה`);F.cash=0;sfx('cash');save();renderMenu();return true;}
@@ -4201,14 +4212,25 @@ function l7Update(M,dt){if(M.id==='tractor'){tractUpdate(M);return true;}return 
 function l7End(M){if(M.id==='tractor'){if(M.car)M.car.persist=false;M.marks.forEach(m=>scene.remove(m.m));}}
 function l7Day(){const B=stats.hood||[];if(B.length>=6){P.money+=1500;setTimeout(()=>toast('🏘️ שכר דירה מהשכונה: $1,500'),7000);}}
 function l7Phone(){return`<div class="item" style="display:block"><b>🎒 טיולים</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="pcbtn" data-dstrip="1">🏜️ טיול שנתי לים המלח</button></div></div>`;}
-function l7Tick(dt){hoodTick(dt);dsTick(dt);icfTick(dt);}
+function l7Tick(dt){landTick(dt);hoodTick(dt);dsTick(dt);icfTick(dt);}
+/* ============ big city landmarks ============ */
+let bigWheel=null,skyTw=null;
+function buildLandmarks(){const pk=blocks.filter(b=>b.type==='park'&&(b.bx>=26||b.by>=26));const wb=pk[0];if(wb){const x=wb.ix+10,z=wb.iz+10;wb.trees=[];const g=new THREE.Group();const rim=new THREE.Mesh(new THREE.TorusGeometry(16,.35,8,48),mat(0xf4f4f4));g.add(rim);const rim2=rim.clone();rim2.position.z=1.6;g.add(rim2);const cabs=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;const sp=new THREE.Mesh(new THREE.BoxGeometry(.2,16,.2),mat(0xdddddd));sp.position.set(Math.cos(a)*8,Math.sin(a)*8,.8);sp.rotation.z=a-Math.PI/2;g.add(sp);const c=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.6,1.6),mat([0xff3d7f,0x58c8ff,0xffd23a,0x6dff9e][i%4]));scene.add(c);cabs.push({c,a});}
+    g.position.set(x,18,z);g.rotation.y=Math.PI/2;scene.add(g);for(const s2 of [-1,1]){const leg=l3add(new THREE.BoxGeometry(.5,19,.5),mat(0x888888),x+s2*1.6,9,z+s2*0);leg.rotation.x=s2*.0;}const legA=l3add(new THREE.BoxGeometry(.6,20,.6),mat(0x888888),x,9.5,z-5);legA.rotation.x=.27;const legB=l3add(new THREE.BoxGeometry(.6,20,.6),mat(0x888888),x,9.5,z+5);legB.rotation.x=-.27;
+    bigWheel={g,cabs,x,z,a:0};wb.rects.push({x:x-1.5,z:z-6,w:3,d:12,h:30});sign('🎡 הגלגל הענק','#d62828',x,3.2,z-12,4);hub3('wheel','wheel',x,z-13,'🎡','🎡 הגלגל הענק');}
+  const lb=blocks.find(b=>b.type==='lot'&&b.bx>=27&&b.by>=10&&b.by<=24)||blocks.find(b=>b.type==='lot'&&b.bx>=26);if(lb){const x=lb.ix+10,z=lb.iz+10;const g=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(3,4.5,150,16),new THREE.MeshStandardMaterial({color:0xcfd8e8,metalness:.6,roughness:.3,envMap}));sh.position.y=75;g.add(sh);const pod=new THREE.Mesh(new THREE.CylinderGeometry(9,7,8,20),new THREE.MeshStandardMaterial({color:0x58c8ff,metalness:.5,roughness:.2,envMap,emissive:0x0a2a4a}));pod.position.y=130;g.add(pod);const sp=new THREE.Mesh(new THREE.ConeGeometry(1,25,10),mat(0xeeeeee));sp.position.y=162;g.add(sp);const bl=new THREE.Mesh(new THREE.SphereGeometry(.8,8,6),basic(0xff2a2a));bl.position.y=175;g.add(bl);g.position.set(x,0,z);scene.add(g);skyTw={x,z,bl};lb.rects.push({x:x-4.5,z:z-4.5,w:9,d:9,h:180});
+    hub3('skytower','skytower',x,z-7,'🏙️','🏙️ מגדל השמיים');sign('🏙️ מגדל השמיים · 150 מ׳','#1d3a6b',x,3.4,z-6.2,5);}}
+function landTick(dt){if(bigWheel){bigWheel.a+=dt*.06;bigWheel.g.rotation.z=bigWheel.a;for(const c of bigWheel.cabs){const a=c.a+bigWheel.a;c.c.position.set(bigWheel.x-0*Math.cos(a),18+Math.sin(a)*16-1.2,bigWheel.z+Math.cos(a)*16);}}if(skyTw)skyTw.bl.visible=(time%1.5)<.75;}
+function l8Render(H){if(H.type==='wheel')return`<p class="note">🎡 סיבוב בגלגל הענק · 35 מטר גובה</p>`+l3btn(`data-wheelgo="1" ${P.money<15?'disabled':''}`,'🎟️ לעלות ($15)');if(H.type==='skytower')return`<p class="note">🏙️ מעלית למרפסת התצפית בגובה 130 מטר</p>`+l3btn(`data-skygo="1" ${P.money<25?'disabled':''}`,'🛗 לעלות ($25)');return null;}
+function l8Click(d){if(d.wheelgo){if(P.money<15)return true;P.money-=15;closeMenu();const W=bigWheel,c=W.cabs[0];playCine({dur:20,cap:'🎡 עולים למעלה…',step(t){const p=c.c.position;camera.position.set(p.x+.2,p.y+1.2,p.z);camera.lookAt(p.x-40,p.y-8,p.z+Math.sin(t*.3)*30);W.a+=.002;},done(){toast('🎡 איזה נוף!');albumAdd('🎡','סיבוב בגלגל הענק');}});return true;}
+  if(d.skygo){if(P.money<25)return true;P.money-=25;closeMenu();const T0=skyTw;playCine({dur:18,cap:'🛗 עולים במעלית…',step(t){const h=Math.min(132,t*18);const a=t*.35;camera.position.set(T0.x+Math.cos(a)*10,h+2,T0.z+Math.sin(a)*10);camera.lookAt(T0.x+Math.cos(a)*120,h-40,T0.z+Math.sin(a)*120);if(t>8)$('cineT').textContent='🏙️ רואים את כל העיר!';},done(){toast('🏙️ נוף מטורף מלמעלה!');albumAdd('🏙️','עליתי למגדל השמיים');}});return true;}return false;}
 /* ============ accidents & arguments ============ */
 function crashFight(a,b,imp){const pl=a===P.car||b===P.car;
   if(pl){const o=a===P.car?b:a;if(o.driver==='ai'&&imp>10&&R()<.6){const q=ejectDriver(o,false,false);q.state='fight';q.fightT=15;say(q,'fight',true);}}
   else if(a.driver==='ai'&&b.driver==='ai'&&imp>7&&R()<.6&&D2(a.x,a.z,P.x,P.z)<150*150){const qa=ejectDriver(a,false,false),qb=ejectDriver(b,false,false);for(const [q,f] of [[qa,qb],[qb,qa]]){q.state='argue';q.foe=f;q.argT=12;}say(qa,'argue',true);}}
 function argueAI(p,dt){const f=p.foe;p.argT-=dt;if(!f||f.state==='dead'||p.argT<=0){p.state='walk';p.foe=null;return;}
   p.a=Math.atan2(f.z-p.z,f.x-p.x);const d=Math.hypot(f.x-p.x,f.z-p.z);p.moving=false;p.swing=Math.max(0,(p.swing||0)-dt);
-  if(d>1.3){moveC(p,Math.cos(p.a)*2*dt,Math.sin(p.a)*2*dt,.35);p.moving=true;p.walk+=2*dt;}else if(p.argT<6&&R()<dt*1.1){p.swing=.3;f.hp-=2;sfx('punch',volAt(p.x,p.z)*.5);}
+  if(d>1.3){moveC(p,Math.cos(p.a)*2*dt,Math.sin(p.a)*2*dt,.35);p.moving=true;p.walk+=2*dt;}else if(p.argT<6&&R()<dt*1.1){p.swing=.3;if(p.h)p.h.pk=R()*5|0;f.hp-=2;sfx('punch',volAt(p.x,p.z)*.5);}
   if(R()<dt*.7)say(p,'argue',true);}
 /* ============ talking to people ============ */
 const TALK={what:['מה קורה? 👋',['הכל טוב, אחי! ומה איתך?','סבבה! יום יפה, לא?','עייף… עבדתי כל היום 😴','מה קורה?! אנחנו מכירים?','בסדר גמור, תודה ששאלת!']],hi:['שלום! 😊',['שלום שלום! 👋','היי! נעים מאוד','אהלן! מה נשמע?']],
@@ -4928,7 +4950,7 @@ function attackerAI(p,dt){
 }
 function fighterAI(p,dt){p.fightT-=dt;if(P.dead||p.fightT<=0||P.car&&D(p,P.car)>10){p.state='walk';return;}const tg=me(),d=Math.hypot(tg.x-p.x,tg.z-p.z);p.a=Math.atan2(tg.z-p.z,tg.x-p.x);p.moving=false;
   if(d>1.1){const zs=p.zombie?3.3:4.5;moveC(p,Math.cos(p.a)*zs*dt,Math.sin(p.a)*zs*dt,.35);p.walk+=zs*dt;p.moving=true;}
-  p.cd-=dt;if(d<1.4&&p.cd<=0){p.cd=.8;p.swing=.3;if(P.car){damageCar(P.car,2);}else{hurtPlayer(p.boxDmg||5);sfx('punch');}}
+  p.cd-=dt;if(d<1.4&&p.cd<=0){p.cd=.8;p.swing=.3;if(p.h)p.h.pk=R()*5|0;if(P.car){damageCar(P.car,2);}else{hurtPlayer(p.boxDmg||5);sfx('punch');}}
   p.swing=Math.max(0,(p.swing||0)-dt);}
 function updatePeds(dt){
   const s=stars(),pp=me();
